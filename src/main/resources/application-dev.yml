@@ -1,0 +1,38 @@
+# Локальная разработка без переменных окружения; любое значение переопределяется переменной
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/helpdesk}
+    username: ${DB_USERNAME:helpdesk}
+    password: ${DB_PASSWORD:helpdesk}
+  # в dev STARTTLS по возможности, как до ревью 2
+  mail:
+    properties:
+      mail:
+        smtp:
+          starttls:
+            required: false
+
+server:
+  forward-headers-strategy: none
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-jwt-secret-change-me-0123456789abcdef}
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:4200}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password: ${ADMIN_PASSWORD:Admin2026}
+    email: ${ADMIN_EMAIL:admin@helpdesk.local}
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+  demo-data: ${APP_DEMO_DATA:true}
+  attachments:
+    dir: ${ATTACHMENTS_DIR:./data/attachments}

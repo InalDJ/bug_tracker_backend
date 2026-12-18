@@ -1,0 +1,173 @@
+{
+  "info": {
+    "name": "Helpdesk API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "username", "value": "admin" },
+    { "key": "password", "value": "" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.collectionVariables.set('token', pm.response.json().accessToken);"]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"<новый пароль>\"\n}" },
+            "url": "{{baseUrl}}/api/auth/change-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "List",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets?status=IN_PROGRESS&page=0&size=20" }
+        },
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Не печатает принтер\",\n  \"description\": \"Задания остаются в очереди печати.\",\n  \"categoryId\": 2,\n  \"priority\": \"MEDIUM\"\n}" },
+            "url": "{{baseUrl}}/api/tickets"
+          }
+        },
+        {
+          "name": "Get",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets/1" }
+        },
+        {
+          "name": "Change status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"RESOLVED\",\n  \"resolution\": \"Проблема устранена.\"\n}" },
+            "url": "{{baseUrl}}/api/tickets/7/status"
+          }
+        },
+        {
+          "name": "Assign",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"assigneeId\": 3,\n  \"groupId\": 1\n}" },
+            "url": "{{baseUrl}}/api/tickets/1/assignee"
+          }
+        },
+        {
+          "name": "Classification",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"categoryId\": 3,\n  \"priority\": \"HIGH\"\n}" },
+            "url": "{{baseUrl}}/api/tickets/1/classification"
+          }
+        },
+        {
+          "name": "Counters",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets/counters" }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Add",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"body\": \"Проверяю.\",\n  \"internal\": true\n}" },
+            "url": "{{baseUrl}}/api/tickets/1/comments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/summary?start=2026-11-01&end=2026-11-30&granularity=DAY" }
+        },
+        {
+          "name": "Compare",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/compare?start=2026-11-01&end=2026-11-30&compareStart=2026-10-01&compareEnd=2026-10-31&granularity=DAY" }
+        },
+        {
+          "name": "Export",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/export?start=2026-11-01&end=2026-11-30" }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Users list",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users?page=0&size=20" }
+        },
+        {
+          "name": "Users create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"postman.user\",\n  \"fullName\": \"Тестовый пользователь\",\n  \"email\": \"postman.user@example.com\",\n  \"role\": \"REQUESTER\",\n  \"groupIds\": []\n}" },
+            "url": "{{baseUrl}}/api/admin/users"
+          }
+        },
+        {
+          "name": "Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/categories" }
+        },
+        {
+          "name": "Groups",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/groups" }
+        },
+        {
+          "name": "Settings",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/settings" }
+        },
+        {
+          "name": "Security events",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/security-events?page=0&size=20" }
+        }
+      ]
+    }
+  ]
+}

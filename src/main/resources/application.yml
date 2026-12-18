@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: helpdesk
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: ${ATTACHMENT_MAX_SIZE_MB:10}MB
+      max-request-size: 55MB
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:25}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
+            required: ${MAIL_SMTP_STARTTLS:true}
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+  task:
+    scheduling:
+      pool:
+        size: 3
+
+server:
+  port: 8080
+  shutdown: graceful
+  # backend доступен только через Nginx: заголовкам X-Forwarded-* можно доверять
+  forward-headers-strategy: native
+  jetty:
+    threads:
+      max: 250
+
+management:
+  health:
+    mail:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+  paths-to-match: /api/**
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration: ${JWT_EXPIRATION:86400000}
+
+app:
+  base-url: ${APP_BASE_URL}
+  timezone: ${APP_TIMEZONE:Europe/Moscow}
+  # Пустые значения допустимы: проверяются только при отсутствии активного администратора
+  admin:
+    username: ${ADMIN_USERNAME:}
+    password: ${ADMIN_PASSWORD:}
+    email: ${ADMIN_EMAIL:}
+  mail:
+    enabled: ${MAIL_ENABLED:true}
+    from: ${MAIL_FROM:noreply@helpdesk.local}
+  routing:
+    max-assignments: ${MAX_ASSIGNMENTS:10}
+  sla:
+    check-interval: ${SLA_CHECK_INTERVAL:60s}
+  demo-data: ${APP_DEMO_DATA:false}
+  attachments:
+    dir: ${ATTACHMENTS_DIR:./data/attachments}
+    allowed-extensions: ${ATTACHMENT_ALLOWED_EXTENSIONS:png,jpg,jpeg,gif,webp,pdf,txt,log,csv,zip,7z,docx,xlsx,dwg}
+  scheduling:
+    enabled: true
+
+logging:
+  level:
+    com.helpdesk: ${LOG_LEVEL:INFO}
+  pattern:
+    level: "%5p [%X{traceId:-}]"

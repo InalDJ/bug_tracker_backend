@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL}
+    username: ${TEST_DB_USERNAME:helpdesk}
+    password: ${TEST_DB_PASSWORD:helpdesk}
+    hikari:
+      maximum-pool-size: 5
+  flyway:
+    clean-disabled: false
+  # Порт GreenMail по умолчанию (Ф6)
+  mail:
+    host: localhost
+    port: 3025
+    properties:
+      mail:
+        smtp:
+          starttls:
+            enable: false
+            required: false
+
+security:
+  jwt:
+    secret: test-only-jwt-secret-0123456789abcdef0123456789
+
+app:
+  base-url: http://localhost:4200
+  scheduling:
+    enabled: false
+  demo-data: false
+  mail:
+    enabled: true
+  admin:
+    username: it-admin
+    password: ItAdmin2026
+    email: it-admin@helpdesk.local
+  attachments:
+    dir: build/it-attachments
